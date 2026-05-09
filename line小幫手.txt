@@ -1,0 +1,12 @@
+& c:\Users\student\Python-Web-scraping-student\.venv\Scripts\Activate.ps1
+python potential_tracker/app.py
+
+python potential_tracker/app.py
+
+.\cloudflared.exe tunnel --url http://localhost:5000 或
+.\potential_tracker\cloudflared.exe tunnel --url http://localhost:5000
+
+等它印出新網址，例如 https://xxx-xxx.trycloudflare.com，貼給我，因為：
+每次重啟 cloudflared，網址會變
+我要幫你更新 .env 的 PUBLIC_URL
+你要去 LINE Console 更新 Webhook URL 成新網址 + /webhook，按 Verify
