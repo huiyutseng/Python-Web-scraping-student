@@ -42,5 +42,74 @@ def create_driver():
     )
     options.add_argument(
         "--disable-blink-features=AutomationControlled"
-    )  # 不要讓 Chrome 的 Blink 引擎暴露是 Selenium 自動控制的
+    )  
+    # 不要讓 Chrome 的 Blink 引擎暴露是 Selenium 自動控制的
     driver = webdriver.Chrome(options=options)
+
+    return driver
+
+def open_book_page(driver, wait):
+    driver.get("https://www.mangaz.com/book/detail/157901")
+    print("Pge title : " , driver.title)
+
+    button = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button.open-viewer.book-begin.ga")))
+    button.click()
+    time.sleep(2)
+
+    all_windows = driver.window_handles
+    driver.switch_to.window(all_windows[-1])
+    read_now = wait.until(EC.element_to_be_clickable((By.PARTIAL_LINK_TEXT, "すぐに読む")))
+    read_now.click()
+    time.sleep(3)
+
+def create_save_folder():
+    save_folder = "images" #設定資料夾名稱
+    os.makedirs(save_folder, exist_ok=True) #如果沒有資料夾就建立
+    return save_folder
+
+def save_visible_images(driver,save_folder, total_image_count):
+    img_elements = driver.find_elements(By.CSS_SELECTOR, "div.page_image img.image")#找出目前頁面上漫畫的圖片
+    for image in img_elements:
+        if image.is_displayed(): #只截圖看的到的
+            file_path = os.path.join(save_folder,f"manga{total_image_count}.png")
+            image.screenshot(file_path)
+            print(f'成功儲存圖片:{file_path}')
+            total_image_count += 1
+    return total_image_count
+
+
+def click_next_page(driver, wait):
+    try:
+        next_page = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR,"div.flip.flip-left")))
+        next_page.click()
+        print("已經翻到下一頁")
+        time.sleep(2)
+        return True
+    except TimeoutException:
+        print("已經到最後了")
+        return False
+    
+
+def main():
+    driver = create_driver()
+    wait = WebDriverWait(driver, 10)
+
+    open_book_page(driver, wait)
+    save_folder = create_save_folder()
+    total_image_count = 0
+
+    
+    while True:
+        total_image_count = save_visible_images(driver, save_folder, total_image_count)
+        has_next = click_next_page(driver, wait)
+        if not has_next:
+            break
+    print(f"總共儲存 {total_image_count} 張圖片")    
+    time.sleep(5)
+    driver.quit()
+
+
+
+
+if __name__ == "__main__":
+    main()
